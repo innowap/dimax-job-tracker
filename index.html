@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dimax Digital Concept — Service & Job Tracking System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    /* Smooth custom scrollbar for the data table */
+    .table-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    /* Print styles: hide everything except the branded job ticket */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #printTicketArea,
+      #printTicketArea * {
+        visibility: visible !important;
+      }
+      #printTicketArea {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 380px !important;
+        margin: 0 auto !important;
+        padding: 16px !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        border: none !important;
+        color: #0f172a !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Branded Login Screen Overlay -->
+  <div id="loginScreen" class="fixed inset-0 z-[60] bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center p-4 no-print">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden animate-fade-in">
+      <div class="px-8 pt-8 pb-6 text-center bg-slate-50/70 border-b border-slate-100">
+        <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto shadow-lg shadow-indigo-600/20 mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Dimax Digital Concept</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Sign in to access the Service &amp; Job Tracking System</p>
+      </div>
+
+      <form id="loginForm" class="p-8 space-y-4">
+        <div id="loginError" class="hidden px-3.5 py-2.5 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl"></div>
+
+        <div>
+          <label for="loginUsername" class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
+          <input
+            id="loginUsername"
+            type="text"
+            required
+            autocomplete="username"
+            placeholder="e.g., admin"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+          />
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-xs font-semibold text-slate-700 mb-1.5">Password / PIN</label>
+          <div class="relative">
+            <input
+              id="loginPassword"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="Enter password"
+              class="w-full pl-3.5 pr-10 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+            />
+            <button
+              type="button"
+              id="btnTogglePassword"
+              title="Show or hide password"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-2.5 px-4 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] rounded-xl shadow-sm transition mt-2"
+        >
+          Sign In
+        </button>
+
+        <div class="pt-3 border-t border-slate-100 text-center">
+          <p class="text-[11px] text-slate-400">
+            Default demo login: <span class="font-mono font-semibold text-slate-600">admin</span> / <span class="font-mono font-semibold text-slate-600">dimax2026</span>
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Header Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              Dimax Digital Concept
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium flex items-center gap-2">
+              <span>Service &amp; Job Tracking System</span>
+              <span id="syncStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-slate-600">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                <span>Connecting...</span>
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Primary Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btnExportCsv"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 active:scale-[0.99] transition shadow-xs"
+            title="Download current job records as CSV"
+          >
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Export CSV</span>
+          </button>
+
+          <button
+            id="btnBackupJson"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 active:scale-[0.99] transition shadow-xs"
+            title="Download full JSON backup of all job records"
+          >
+            <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+            </svg>
+            <span>Backup JSON</span>
+          </button>
+
+          <button
+            id="btnRestoreJson"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 active:scale-[0.99] transition shadow-xs"
+            title="Restore job records from a JSON backup file"
+          >
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Restore JSON</span>
+          </button>
+          <input id="inputRestoreJson" type="file" accept=".json,application/json" class="hidden" />
+
+          <button
+            id="btnResetSample"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+            title="Reset data to default sample records"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="hidden md:inline">Reset Sample</span>
+          </button>
+
+          <button
+            id="btnOpenNewJob"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] rounded-xl shadow-sm transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>+ New Job</span>
+          </button>
+
+          <button
+            id="btnSignOut"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl transition"
+            title="Lock dashboard and return to login"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            <span class="hidden md:inline">Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+    <!-- KPI Summary Cards -->
+    <section aria-label="Key Performance Indicators" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
+      <!-- Total Jobs -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Jobs</span>
+          <span class="p-1.5 rounded-lg bg-slate-100 text-slate-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+          </span>
+        </div>
+        <div id="kpiTotalJobs" class="text-2xl font-extrabold text-slate-900">0</div>
+        <p class="text-xs text-slate-400 mt-1">All logged records</p>
+      </div>
+
+      <!-- Active / In Progress -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active / In Progress</span>
+          <span class="p-1.5 rounded-lg bg-blue-50 text-blue-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+        </div>
+        <div id="kpiActiveJobs" class="text-2xl font-extrabold text-blue-700">0</div>
+        <p class="text-xs text-slate-400 mt-1">Pending &amp; Portal</p>
+      </div>
+
+      <!-- Awaiting / Delayed -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Awaiting / Delayed</span>
+          <span class="p-1.5 rounded-lg bg-amber-50 text-amber-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </span>
+        </div>
+        <div id="kpiAwaitingJobs" class="text-2xl font-extrabold text-amber-700">0</div>
+        <p class="text-xs text-slate-400 mt-1">Docs &amp; Pending Sync</p>
+      </div>
+
+      <!-- Ready for Pickup -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Ready for Pickup</span>
+          <span class="p-1.5 rounded-lg bg-teal-50 text-teal-600">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+          </span>
+        </div>
+        <div id="kpiReadyJobs" class="text-2xl font-extrabold text-teal-700">0</div>
+        <p class="text-xs text-slate-400 mt-1">Awaiting client pickup</p>
+      </div>
+
+      <!-- Total Revenue (Collected) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Revenue</span>
+          <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 text-xs font-bold">₦</span>
+        </div>
+        <div id="kpiTotalCollected" class="text-xl sm:text-2xl font-extrabold text-emerald-700 truncate">₦0</div>
+        <p class="text-xs text-slate-400 mt-1">Collected (excl. cancelled)</p>
+      </div>
+
+      <!-- Pending Balance (Due) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pending Balance</span>
+          <span class="p-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">₦</span>
+        </div>
+        <div id="kpiTotalBalance" class="text-xl sm:text-2xl font-extrabold text-rose-600 truncate">₦0</div>
+        <p class="text-xs text-slate-400 mt-1">Total due from clients</p>
+      </div>
+    </section>
+
+    <!-- Search & Filter Toolbar -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-4">
+      <!-- Quick Status Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 table-scroll" id="statusPillsContainer">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Search and Dropdown Filters -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+        <!-- Instant Search -->
+        <div class="lg:col-span-5 relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search Job ID, client name, phone, tracking no., service..."
+            class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+          />
+        </div>
+
+        <!-- Filter: Service Category -->
+        <div class="lg:col-span-2">
+          <select
+            id="filterCategory"
+            aria-label="Filter by Service Category"
+            class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+          >
+            <option value="">All Categories</option>
+          </select>
+        </div>
+
+        <!-- Filter: Job Status -->
+        <div class="lg:col-span-2">
+          <select
+            id="filterStatus"
+            aria-label="Filter by Job Status"
+            class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+          >
+            <option value="">All Statuses</option>
+          </select>
+        </div>
+
+        <!-- Filter: Payment Status -->
+        <div class="lg:col-span-2">
+          <select
+            id="filterPayment"
+            aria-label="Filter by Payment Status"
+            class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+          >
+            <option value="">All Payments</option>
+            <option value="Paid">Paid</option>
+            <option value="Part-Paid">Part-Paid</option>
+            <option value="Unpaid">Unpaid</option>
+          </select>
+        </div>
+
+        <!-- Clear Filters -->
+        <div class="lg:col-span-1 flex justify-end">
+          <button
+            id="btnClearFilters"
+            type="button"
+            class="w-full lg:w-auto px-3.5 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition whitespace-nowrap"
+          >
+            Clear
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Job Records Table Card -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/70">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-bold text-slate-800">Job Records</h2>
+          <span id="tableCountBadge" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-700">0 showing</span>
+        </div>
+        <span class="text-xs text-slate-500 hidden sm:inline">Tip: Change status directly in the table to update instantly.</span>
+      </div>
+
+      <div class="overflow-x-auto table-scroll">
+        <table class="min-w-full divide-y divide-slate-200 text-sm text-left">
+          <thead class="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-600">
+            <tr>
+              <th class="px-4 py-3 whitespace-nowrap">Job ID</th>
+              <th class="px-4 py-3 whitespace-nowrap">Date Received</th>
+              <th class="px-4 py-3 whitespace-nowrap">Client Name</th>
+              <th class="px-4 py-3 whitespace-nowrap">Phone / WhatsApp</th>
+              <th class="px-4 py-3 whitespace-nowrap">Service Category</th>
+              <th class="px-4 py-3 whitespace-nowrap">Specific Service</th>
+              <th class="px-4 py-3 whitespace-nowrap">Tracking / Ref No.</th>
+              <th class="px-4 py-3 whitespace-nowrap min-w-[205px]">Job Status</th>
+              <th class="px-4 py-3 whitespace-nowrap">Assigned To</th>
+              <th class="px-4 py-3 whitespace-nowrap text-right">Fee Charged (₦)</th>
+              <th class="px-4 py-3 whitespace-nowrap text-right">Amount Paid (₦)</th>
+              <th class="px-4 py-3 whitespace-nowrap text-right">Balance Due (₦)</th>
+              <th class="px-4 py-3 whitespace-nowrap">Payment Status</th>
+              <th class="px-4 py-3 whitespace-nowrap">Expected Completion</th>
+              <th class="px-4 py-3 whitespace-nowrap min-w-[180px]">Remarks / Blocker</th>
+              <th class="px-4 py-3 whitespace-nowrap">Last Updated</th>
+              <th class="px-4 py-3 whitespace-nowrap text-center sticky right-0 bg-slate-50 shadow-[-6px_0_10px_-6px_rgba(15,23,42,0.08)]">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="jobsTableBody" class="divide-y divide-slate-100 bg-white">
+            <!-- Populated dynamically by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden py-16 px-4 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+          </svg>
+        </div>
+        <h3 class="text-sm font-bold text-slate-800">No matching jobs found</h3>
+        <p class="text-xs text-slate-500 mt-1">Try adjusting your search or filter criteria, or log a new job.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Log / Edit Job Modal -->
+  <div id="jobModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="jobModalTitle">
+    <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px]" id="jobModalBackdrop"></div>
+    <div class="fixed inset-0 overflow-y-auto p-4 sm:p-6 flex items-center justify-center">
+      <div class="relative bg-white w-full max-w-3xl rounded-2xl shadow-xl border border-slate-200 overflow-hidden animate-fade-in">
+        <!-- Modal Header -->
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+          <div>
+            <h2 id="jobModalTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Log New Job</h2>
+            <p class="text-xs text-slate-500 mt-0.5">All records save automatically to browser storage.</p>
+          </div>
+          <button type="button" id="btnCloseJobModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Modal Form -->
+        <form id="jobForm" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto table-scroll">
+          <input type="hidden" id="formMode" value="create" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="fJobId" class="block text-xs font-semibold text-slate-700 mb-1">Job ID</label>
+              <input id="fJobId" type="text" readonly class="w-full px-3 py-2 text-sm bg-slate-100 border border-slate-200 rounded-xl font-mono font-semibold text-slate-700" />
+            </div>
+            <div>
+              <label for="fDateReceived" class="block text-xs font-semibold text-slate-700 mb-1">Date Received <span class="text-rose-500">*</span></label>
+              <input id="fDateReceived" type="date" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="fExpectedCompletion" class="block text-xs font-semibold text-slate-700 mb-1">Expected Completion</label>
+              <input id="fExpectedCompletion" type="date" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="fClientName" class="block text-xs font-semibold text-slate-700 mb-1">Client Name <span class="text-rose-500">*</span></label>
+              <input id="fClientName" type="text" required placeholder="e.g., Chidi Okafor" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="fPhone" class="block text-xs font-semibold text-slate-700 mb-1">Phone / WhatsApp <span class="text-rose-500">*</span></label>
+              <input id="fPhone" type="tel" required placeholder="e.g., 0803 000 0000" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="fCategory" class="block text-xs font-semibold text-slate-700 mb-1">Service Category <span class="text-rose-500">*</span></label>
+              <select id="fCategory" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </select>
+            </div>
+            <div>
+              <label for="fSpecificService" class="block text-xs font-semibold text-slate-700 mb-1">Specific Service <span class="text-rose-500">*</span></label>
+              <select id="fSpecificService" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="fTrackingNo" class="block text-xs font-semibold text-slate-700 mb-1">Tracking / Ref No.</label>
+              <input id="fTrackingNo" type="text" placeholder="e.g., TRK-98451230" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="fStatus" class="block text-xs font-semibold text-slate-700 mb-1">Job Status <span class="text-rose-500">*</span></label>
+              <select id="fStatus" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </select>
+            </div>
+            <div>
+              <label for="fAssignedTo" class="block text-xs font-semibold text-slate-700 mb-1">Assigned To</label>
+              <input id="fAssignedTo" type="text" placeholder="Staff name" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <!-- Billing Preview Box -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="fFeeCharged" class="block text-xs font-semibold text-slate-700 mb-1">Fee Charged (₦) <span class="text-rose-500">*</span></label>
+                <input id="fFeeCharged" type="number" min="0" step="100" required value="0" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="fAmountPaid" class="block text-xs font-semibold text-slate-700 mb-1">Amount Paid (₦) <span class="text-rose-500">*</span></label>
+                <input id="fAmountPaid" type="number" min="0" step="100" required value="0" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Auto-Calculated Summary</label>
+                <div class="flex items-center justify-between px-3 py-2 bg-white border border-slate-200 rounded-xl">
+                  <span id="fBalancePreview" class="text-sm font-bold text-slate-800">₦0 due</span>
+                  <span id="fPaymentBadgePreview" class="px-2 py-0.5 text-xs font-bold rounded-full bg-slate-100 text-slate-700">Unpaid</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="fRemarks" class="block text-xs font-semibold text-slate-700 mb-1">Remarks / Blocker</label>
+            <textarea id="fRemarks" rows="2" placeholder="Add portal notes, missing documents, or client preferences..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+        </form>
+
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
+          <button type="button" id="btnCancelJobModal" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition">
+            Cancel
+          </button>
+          <button type="submit" form="jobForm" id="btnSaveJob" class="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition">
+            Save Job
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Details Modal -->
+  <div id="detailsModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px]" id="detailsModalBackdrop"></div>
+    <div class="fixed inset-0 overflow-y-auto p-4 flex items-center justify-center">
+      <div class="relative bg-white w-full max-w-xl rounded-2xl shadow-xl border border-slate-200 overflow-hidden animate-fade-in">
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+          <div>
+            <h3 id="detailsJobId" class="text-base font-extrabold text-slate-900 font-mono">DMX-2026-000</h3>
+            <p class="text-xs text-slate-500">Full Job Record Details</p>
+          </div>
+          <button type="button" id="btnCloseDetailsModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div id="detailsContent" class="p-6 space-y-3 text-sm"></div>
+        <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
+          <button type="button" id="btnDetailsPrint" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-xl transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Print Ticket</span>
+          </button>
+          <button type="button" id="btnDetailsEdit" class="px-4 py-2 text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition">Edit Job</button>
+          <button type="button" id="btnDetailsClose" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print Ticket Preview Modal -->
+  <div id="ticketModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="ticketModalTitle">
+    <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] no-print" id="ticketModalBackdrop"></div>
+    <div class="fixed inset-0 overflow-y-auto p-4 flex items-center justify-center">
+      <div class="relative bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 overflow-hidden animate-fade-in">
+        <!-- Modal Header (Hidden on Print) -->
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50 no-print">
+          <div>
+            <h3 id="ticketModalTitle" class="text-sm sm:text-base font-extrabold text-slate-900">Job Ticket Preview</h3>
+            <p class="text-xs text-slate-500">Clean receipt layout for thermal or standard printers.</p>
+          </div>
+          <button type="button" id="btnCloseTicketModal" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Printable Ticket Area -->
+        <div id="printTicketArea" class="p-6 bg-white text-slate-900">
+          <div class="text-center border-b-2 border-dashed border-slate-300 pb-4 mb-4">
+            <div class="text-lg font-extrabold tracking-tight text-slate-900 uppercase">Dimax Digital Concept</div>
+            <div class="text-xs font-medium text-slate-600 mt-0.5">Identity, Telecom &amp; Digital Services</div>
+            <div class="text-[11px] font-bold uppercase tracking-widest text-indigo-700 mt-2">Service Job Ticket</div>
+            <div id="tJobId" class="text-base font-mono font-extrabold text-slate-900 mt-1">DMX-2026-000</div>
+          </div>
+
+          <div id="ticketBodyContent" class="space-y-2.5 text-xs">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+          <div class="border-t-2 border-dashed border-slate-300 pt-3 mt-4 text-center space-y-1">
+            <p class="text-[11px] font-semibold text-slate-700">Please present this ticket upon pickup.</p>
+            <p class="text-[10px] text-slate-500">Thank you for choosing Dimax Digital Concept!</p>
+            <p id="tPrintedAt" class="text-[10px] text-slate-400 pt-1"></p>
+          </div>
+        </div>
+
+        <!-- Modal Footer (Hidden on Print) -->
+        <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2 no-print">
+          <button type="button" id="btnTicketClose" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition">
+            Close
+          </button>
+          <button type="button" id="btnDoPrint" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Print Ticket</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (no native alert/confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px]"></div>
+    <div class="fixed inset-0 overflow-y-auto p-4 flex items-center justify-center">
+      <div class="relative bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 overflow-hidden animate-fade-in">
+        <div class="p-6 space-y-2">
+          <h3 id="confirmTitle" class="text-base font-extrabold text-slate-900">Confirm Action</h3>
+          <p id="confirmMessage" class="text-sm text-slate-600">Are you sure you want to proceed?</p>
+        </div>
+        <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
+          <button type="button" id="btnConfirmCancel" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition">
+            Cancel
+          </button>
+          <button type="button" id="btnConfirmOk" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition">
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONFIGURATION & CONSTANTS
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'dimax-digital-concept';
+    const hasFirebaseConfig = typeof __firebase_config !== 'undefined';
+
+    // Staff login accounts (edit these credentials before deploying)
+    const STAFF_ACCOUNTS = [
+      { username: 'admin', password: 'dimax2026', name: 'Admin' },
+      { username: 'innocent', password: 'dimax2026', name: 'Innocent' },
+      { username: 'grace', password: 'dimax2026', name: 'Grace' },
+      { username: 'david', password: 'dimax2026', name: 'David' }
+    ];
+
+    let activeStaff = null;
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeJobs = null;
+
+    const SERVICE_CATEGORIES = {
+      'NIN Services': [
+        'NIN Enrollment (New)',
+        'NIN Re-issuance / Slip Reprint',
+        'NIN Validation',
+        'NIN Modification'
+      ],
+      'BVN Services': [
+        'BVN Slip Reprint',
+        'BVN Correction / Update'
+      ],
+      'Telecom & SIM Services': [
+        '4G SIM Upgrade / Swap',
+        'SIM Registration / Activation',
+        'SIM Retrieval / Support'
+      ],
+      'Other Digital Services': [
+        'Document Printing / Lamination',
+        'General Verification / Consultation'
+      ]
+    };
+
+    const STATUS_WORKFLOW = [
+      'Received / Pending',
+      'In Progress (Portal)',
+      'Awaiting Client / Docs',
+      'Delayed / Pending Sync',
+      'Ready for Pickup / Print',
+      'Delivered / Closed',
+      'Cancelled / Refunded'
+    ];
+
+    const STATUS_STYLES = {
+      'Received / Pending': 'bg-slate-100 text-slate-700 border-slate-300',
+      'In Progress (Portal)': 'bg-blue-50 text-blue-700 border-blue-200',
+      'Awaiting Client / Docs': 'bg-amber-50 text-amber-700 border-amber-200',
+      'Delayed / Pending Sync': 'bg-purple-50 text-purple-700 border-purple-200',
+      'Ready for Pickup / Print': 'bg-teal-50 text-teal-700 border-teal-200',
+      'Delivered / Closed': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      'Cancelled / Refunded': 'bg-rose-50 text-rose-700 border-rose-200'
+    };
+
+    const ACTIVE_STATUSES = [
+      'Received / Pending',
+      'In Progress (Portal)'
+    ];
+
+    const AWAITING_STATUSES = [
+      'Awaiting Client / Docs',
+      'Delayed / Pending Sync'
+    ];
+
+    const SAMPLE_JOBS = [
+      {
+        id: 'DMX-2026-001',
+        dateReceived: '2026-12-28',
+        clientName: 'Chidi Okafor',
+        phone: '0803 451 2201',
+        category: 'NIN Services',
+        specificService: 'NIN Validation',
+        trackingNo: 'NIMC-VAL-984512',
+        status: 'Delayed / Pending Sync',
+        assignedTo: 'Innocent',
+        feeCharged: 5000,
+        amountPaid: 5000,
+        expectedCompletion: '2027-01-02',
+        remarks: 'Waiting on NIMC portal network sync',
+        lastUpdated: '2026-12-30'
+      },
+      {
+        id: 'DMX-2026-002',
+        dateReceived: '2026-12-29',
+        clientName: 'Amina Bello',
+        phone: '0812 889 3410',
+        category: 'NIN Services',
+        specificService: 'NIN Modification',
+        trackingNo: 'NIMC-MOD-441209',
+        status: 'Awaiting Client / Docs',
+        assignedTo: 'Grace',
+        feeCharged: 12000,
+        amountPaid: 7000,
+        expectedCompletion: '2027-01-04',
+        remarks: 'Awaiting court affidavit for date of birth correction',
+        lastUpdated: '2026-12-30'
+      },
+      {
+        id: 'DMX-2026-003',
+        dateReceived: '2026-12-30',
+        clientName: 'Emeka Nwosu',
+        phone: '0706 112 9087',
+        category: 'BVN Services',
+        specificService: 'BVN Slip Reprint',
+        trackingNo: 'BVN-RPT-77231',
+        status: 'Ready for Pickup / Print',
+        assignedTo: 'Innocent',
+        feeCharged: 2500,
+        amountPaid: 2500,
+        expectedCompletion: '2026-12-31',
+        remarks: 'Laminated slip printed and ready at counter',
+        lastUpdated: '2026-12-31'
+      },
+      {
+        id: 'DMX-2026-004',
+        dateReceived: '2026-12-31',
+        clientName: 'Fatima Yusuf',
+        phone: '0909 334 5562',
+        category: 'Telecom & SIM Services',
+        specificService: '4G SIM Upgrade / Swap',
+        trackingNo: 'SIM-8923401122',
+        status: 'In Progress (Portal)',
+        assignedTo: 'David',
+        feeCharged: 1500,
+        amountPaid: 0,
+        expectedCompletion: '2026-12-31',
+        remarks: 'OTP sent to alternate line for swap approval',
+        lastUpdated: '2026-12-31'
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let jobs = [];
+    let currentDetailsJobId = null;
+    let currentConfirmCallback = null;
+
+    // =========================================================================
+    // 3. UTILITY / HELPER FUNCTIONS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatNaira(amount) {
+      const num = Number(amount) || 0;
+      return '₦' + num.toLocaleString('en-NG', { maximumFractionDigits: 0 });
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function generateJobId() {
+      const year = new Date().getFullYear();
+      const prefix = `DMX-${year}-`;
+      let maxNum = 0;
+      jobs.forEach(j => {
+        if (typeof j.id === 'string' && j.id.startsWith(prefix)) {
+          const num = parseInt(j.id.slice(prefix.length), 10);
+          if (!isNaN(num) && num > maxNum) maxNum = num;
+        }
+      });
+      return `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
+    }
+
+    function getPaymentInfo(feeCharged, amountPaid) {
+      const fee = Math.max(0, Number(feeCharged) || 0);
+      const paid = Math.max(0, Number(amountPaid) || 0);
+      const balance = Math.max(0, fee - paid);
+
+      if (fee > 0 && paid >= fee) {
+        return { label: 'Paid', balance: 0, badgeClass: 'bg-emerald-100 text-emerald-700' };
+      }
+      if (paid > 0 && paid < fee) {
+        return { label: 'Part-Paid', balance, badgeClass: 'bg-amber-100 text-amber-700' };
+      }
+      if (fee === 0 && paid === 0) {
+        return { label: 'Paid', balance: 0, badgeClass: 'bg-emerald-100 text-emerald-700' };
+      }
+      return { label: 'Unpaid', balance, badgeClass: 'bg-rose-100 text-rose-700' };
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const styles = {
+        success: 'bg-slate-900 text-white border-slate-800',
+        error: 'bg-rose-600 text-white border-rose-700',
+        info: 'bg-indigo-600 text-white border-indigo-700'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold animate-fade-in ${styles[type] || styles.success}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    // =========================================================================
+    // 4. CLOUD STORAGE (REAL-TIME SHARED SYNC)
+    // =========================================================================
+    function updateSyncBadge(label, tone = 'slate') {
+      const badge = document.getElementById('syncStatusBadge');
+      if (!badge) return;
+      const styles = {
+        emerald: { wrap: 'bg-emerald-50 text-emerald-700', dot: 'bg-emerald-500' },
+        amber: { wrap: 'bg-amber-50 text-amber-700', dot: 'bg-amber-500' },
+        rose: { wrap: 'bg-rose-50 text-rose-700', dot: 'bg-rose-500' },
+        slate: { wrap: 'bg-slate-100 text-slate-600', dot: 'bg-slate-400' }
+      };
+      const st = styles[tone] || styles.slate;
+      badge.className = `inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold rounded-full ${st.wrap}`;
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span><span>${escapeHtml(label)}</span>`;
+    }
+
+    function getJobsCollectionRef() {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'jobs');
+    }
+
+    function getJobDocRef(jobId) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'jobs', jobId);
+    }
+
+    async function initCloudSync() {
+      if (!hasFirebaseConfig) {
+        updateSyncBadge('Local Session (No Cloud Config)', 'amber');
+        jobs = JSON.parse(JSON.stringify(SAMPLE_JOBS));
+        renderAll();
+        return;
+      }
+
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // RULE 3: Authenticate FIRST before any Firestore operation
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) {
+          updateSyncBadge('Auth Failed', 'rose');
+          return;
+        }
+
+        updateSyncBadge('Live Cloud Sync', 'emerald');
+
+        // RULE 1 & RULE 2: Strict path & simple collection() query (no compound where/orderBy)
+        if (unsubscribeJobs) unsubscribeJobs();
+        unsubscribeJobs = onSnapshot(
+          getJobsCollectionRef(),
+          (snapshot) => {
+            const loaded = [];
+            snapshot.forEach(docSnap => {
+              loaded.push(docSnap.data());
+            });
+            // Sort newest first in JavaScript memory
+            loaded.sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')));
+            jobs = loaded;
+            renderAll();
+          },
+          (error) => {
+            console.error('Cloud sync error:', error);
+            updateSyncBadge('Sync Error', 'rose');
+            showToast('Lost connection to cloud sync.', 'error');
+          }
+        );
+      } catch (err) {
+        console.error('Failed to initialize cloud sync:', err);
+        updateSyncBadge('Offline / Config Error', 'rose');
+        jobs = JSON.parse(JSON.stringify(SAMPLE_JOBS));
+        renderAll();
+      }
+    }
+
+    async function saveJobToCloud(jobData) {
+      if (!db || !currentUser) return;
+      try {
+        await setDoc(getJobDocRef(jobData.id), jobData);
+      } catch (err) {
+        console.error('Failed to save job to cloud:', err);
+        showToast('Could not save job to cloud.', 'error');
+      }
+    }
+
+    async function deleteJobFromCloud(jobId) {
+      if (!db || !currentUser) return;
+      try {
+        await deleteDoc(getJobDocRef(jobId));
+      } catch (err) {
+        console.error('Failed to delete job from cloud:', err);
+        showToast('Could not delete job from cloud.', 'error');
+      }
+    }
+
+    async function replaceAllJobsInCloud(newJobs) {
+      if (!db || !currentUser) {
+        jobs = newJobs;
+        renderAll();
+        return;
+      }
+      try {
+        // Remove existing records
+        const deletePromises = jobs.map(j => deleteDoc(getJobDocRef(j.id)));
+        await Promise.all(deletePromises);
+        // Write new records
+        const writePromises = newJobs.map(j => setDoc(getJobDocRef(j.id), j));
+        await Promise.all(writePromises);
+      } catch (err) {
+        console.error('Failed to replace jobs in cloud:', err);
+        showToast('Error syncing restored jobs to cloud.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 5. UI INITIALIZATION & RENDERING
+    // =========================================================================
+    function initDropdowns() {
+      const filterCategory = document.getElementById('filterCategory');
+      const fCategory = document.getElementById('fCategory');
+      const filterStatus = document.getElementById('filterStatus');
+      const fStatus = document.getElementById('fStatus');
+
+      filterCategory.innerHTML = '<option value="">All Categories</option>';
+      fCategory.innerHTML = '';
+      Object.keys(SERVICE_CATEGORIES).forEach(cat => {
+        filterCategory.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`);
+        fCategory.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`);
+      });
+
+      filterStatus.innerHTML = '<option value="">All Statuses</option>';
+      fStatus.innerHTML = '';
+      STATUS_WORKFLOW.forEach(st => {
+        filterStatus.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`);
+        fStatus.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`);
+      });
+
+      if (fCategory.value) {
+        populateSpecificServices(fCategory.value);
+      }
+    }
+
+    function populateSpecificServices(category, selectedService = '') {
+      const fSpecific = document.getElementById('fSpecificService');
+      const services = SERVICE_CATEGORIES[category] || [];
+      fSpecific.innerHTML = '';
+      services.forEach(srv => {
+        const opt = document.createElement('option');
+        opt.value = srv;
+        opt.textContent = srv;
+        if (srv === selectedService) opt.selected = true;
+        fSpecific.appendChild(opt);
+      });
+    }
+
+    function updateBillingPreview() {
+      const fee = Number(document.getElementById('fFeeCharged').value) || 0;
+      const paid = Number(document.getElementById('fAmountPaid').value) || 0;
+      const info = getPaymentInfo(fee, paid);
+      document.getElementById('fBalancePreview').textContent = `${formatNaira(info.balance)} due`;
+      const badge = document.getElementById('fPaymentBadgePreview');
+      badge.textContent = info.label;
+      badge.className = `px-2 py-0.5 text-xs font-bold rounded-full ${info.badgeClass}`;
+    }
+
+    function getFilteredJobs() {
+      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('filterCategory').value;
+      const st = document.getElementById('filterStatus').value;
+      const pay = document.getElementById('filterPayment').value;
+
+      return jobs.filter(j => {
+        if (cat && j.category !== cat) return false;
+        if (st && j.status !== st) return false;
+        if (pay) {
+          const payInfo = getPaymentInfo(j.feeCharged, j.amountPaid);
+          if (payInfo.label !== pay) return false;
+        }
+        if (search) {
+          const haystack = [
+            j.id, j.clientName, j.phone, j.category,
+            j.specificService, j.trackingNo, j.assignedTo, j.remarks
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderStatusPills() {
+      const container = document.getElementById('statusPillsContainer');
+      const activeFilter = document.getElementById('filterStatus').value;
+      const counts = { '': jobs.length };
+      STATUS_WORKFLOW.forEach(st => {
+        counts[st] = jobs.filter(j => j.status === st).length;
+      });
+
+      const pills = [{ label: 'All Jobs', value: '' }, ...STATUS_WORKFLOW.map(s => ({ label: s, value: s }))];
+      container.innerHTML = pills.map(p => {
+        const isActive = activeFilter === p.value;
+        const cls = isActive
+          ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+        return `
+          <button type="button" data-pill-status="${escapeHtml(p.value)}"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full border whitespace-nowrap transition ${cls}">
+            <span>${escapeHtml(p.label)}</span>
+            <span class="px-1.5 py-0.5 text-[10px] rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${counts[p.value] || 0}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button[data-pill-status]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('filterStatus').value = btn.dataset.pillStatus;
+          renderAll();
+        });
+      });
+    }
+
+    function renderKPIs() {
+      const total = jobs.length;
+      const active = jobs.filter(j => ACTIVE_STATUSES.includes(j.status)).length;
+      const awaiting = jobs.filter(j => AWAITING_STATUSES.includes(j.status)).length;
+      const ready = jobs.filter(j => j.status === 'Ready for Pickup / Print').length;
+
+      let charged = 0;
+      let collected = 0;
+      jobs.forEach(j => {
+        if (j.status === 'Cancelled / Refunded') return;
+        charged += Number(j.feeCharged) || 0;
+        collected += Number(j.amountPaid) || 0;
+      });
+      const balance = Math.max(0, charged - collected);
+
+      document.getElementById('kpiTotalJobs').textContent = total;
+      document.getElementById('kpiActiveJobs').textContent = active;
+      document.getElementById('kpiAwaitingJobs').textContent = awaiting;
+      document.getElementById('kpiReadyJobs').textContent = ready;
+      document.getElementById('kpiTotalCollected').textContent = formatNaira(collected);
+      document.getElementById('kpiTotalBalance').textContent = formatNaira(balance);
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('jobsTableBody');
+      const emptyState = document.getElementById('emptyState');
+      const filtered = getFilteredJobs();
+
+      document.getElementById('tableCountBadge').textContent = `${filtered.length} showing`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map(j => {
+        const payInfo = getPaymentInfo(j.feeCharged, j.amountPaid);
+        const statusCls = STATUS_STYLES[j.status] || 'bg-slate-100 text-slate-700 border-slate-300';
+        const statusOptions = STATUS_WORKFLOW.map(st =>
+          `<option value="${escapeHtml(st)}" ${j.status === st ? 'selected' : ''}>${escapeHtml(st)}</option>`
+        ).join('');
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="px-4 py-3 font-mono text-xs font-bold text-indigo-700 whitespace-nowrap">${escapeHtml(j.id)}</td>
+            <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(j.dateReceived || '-')}</td>
+            <td class="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(j.clientName)}</td>
+            <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(j.phone)}</td>
+            <td class="px-4 py-3 text-xs text-slate-700 whitespace-nowrap">${escapeHtml(j.category)}</td>
+            <td class="px-4 py-3 text-xs font-medium text-slate-800 whitespace-nowrap">${escapeHtml(j.specificService)}</td>
+            <td class="px-4 py-3 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(j.trackingNo || '-')}</td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <select data-action="inline-status" data-id="${escapeHtml(j.id)}"
+                class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 ${statusCls}">
+                ${statusOptions}
+              </select>
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(j.assignedTo || '-')}</td>
+            <td class="px-4 py-3 text-xs font-semibold text-slate-800 text-right whitespace-nowrap">${formatNaira(j.feeCharged)}</td>
+            <td class="px-4 py-3 text-xs font-semibold text-emerald-700 text-right whitespace-nowrap">${formatNaira(j.amountPaid)}</td>
+            <td class="px-4 py-3 text-xs font-semibold ${payInfo.balance > 0 ? 'text-rose-600' : 'text-slate-400'} text-right whitespace-nowrap">${formatNaira(payInfo.balance)}</td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 text-[11px] font-bold rounded-full ${payInfo.badgeClass}">${payInfo.label}</span>
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(j.expectedCompletion || '-')}</td>
+            <td class="px-4 py-3 text-xs text-slate-600 max-w-[220px] truncate" title="${escapeHtml(j.remarks || '')}">${escapeHtml(j.remarks || '-')}</td>
+            <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(j.lastUpdated || '-')}</td>
+            <td class="px-4 py-3 whitespace-nowrap sticky right-0 bg-white shadow-[-6px_0_10px_-6px_rgba(15,23,42,0.08)]">
+              <div class="flex items-center justify-center gap-1">
+                <button type="button" data-action="print" data-id="${escapeHtml(j.id)}" title="Print Ticket"
+                  class="p-1.5 rounded-lg text-teal-600 hover:bg-teal-50 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                  </svg>
+                </button>
+                <button type="button" data-action="view" data-id="${escapeHtml(j.id)}" title="View Details"
+                  class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </button>
+                <button type="button" data-action="edit" data-id="${escapeHtml(j.id)}" title="Edit Job"
+                  class="p-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                </button>
+                <button type="button" data-action="delete" data-id="${escapeHtml(j.id)}" title="Delete Job"
+                  class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderStatusPills();
+      renderTable();
+    }
+
+    // Modals
+    function openNewJobModal() {
+      document.getElementById('formMode').value = 'create';
+      document.getElementById('jobModalTitle').textContent = 'Log New Job';
+      document.getElementById('fJobId').value = generateJobId();
+      document.getElementById('fDateReceived').value = getTodayISO();
+      document.getElementById('fExpectedCompletion').value = '';
+      document.getElementById('fClientName').value = '';
+      document.getElementById('fPhone').value = '';
+      const defaultCat = Object.keys(SERVICE_CATEGORIES)[0];
+      document.getElementById('fCategory').value = defaultCat;
+      populateSpecificServices(defaultCat);
+      document.getElementById('fTrackingNo').value = '';
+      document.getElementById('fStatus').value = STATUS_WORKFLOW[0];
+      document.getElementById('fAssignedTo').value = '';
+      document.getElementById('fFeeCharged').value = '0';
+      document.getElementById('fAmountPaid').value = '0';
+      document.getElementById('fRemarks').value = '';
+      updateBillingPreview();
+      document.getElementById('jobModal').classList.remove('hidden');
+    }
+
+    function openEditJobModal(id) {
+      const job = jobs.find(j => j.id === id);
+      if (!job) return;
+      document.getElementById('formMode').value = 'edit';
+      document.getElementById('jobModalTitle').textContent = `Edit Job — ${job.id}`;
+      document.getElementById('fJobId').value = job.id;
+      document.getElementById('fDateReceived').value = job.dateReceived || getTodayISO();
+      document.getElementById('fExpectedCompletion').value = job.expectedCompletion || '';
+      document.getElementById('fClientName').value = job.clientName || '';
+      document.getElementById('fPhone').value = job.phone || '';
+      document.getElementById('fCategory').value = job.category || Object.keys(SERVICE_CATEGORIES)[0];
+      populateSpecificServices(document.getElementById('fCategory').value, job.specificService);
+      document.getElementById('fTrackingNo').value = job.trackingNo || '';
+      document.getElementById('fStatus').value = job.status || STATUS_WORKFLOW[0];
+      document.getElementById('fAssignedTo').value = job.assignedTo || '';
+      document.getElementById('fFeeCharged').value = job.feeCharged ?? 0;
+      document.getElementById('fAmountPaid').value = job.amountPaid ?? 0;
+      document.getElementById('fRemarks').value = job.remarks || '';
+      updateBillingPreview();
+      document.getElementById('jobModal').classList.remove('hidden');
+    }
+
+    function closeJobModal() {
+      document.getElementById('jobModal').classList.add('hidden');
+    }
+
+    function openDetailsModal(id) {
+      const job = jobs.find(j => j.id === id);
+      if (!job) return;
+      currentDetailsJobId = id;
+      const payInfo = getPaymentInfo(job.feeCharged, job.amountPaid);
+      document.getElementById('detailsJobId').textContent = job.id;
+      document.getElementById('detailsContent').innerHTML = `
+        <div class="grid grid-cols-2 gap-3">
+          <div><span class="text-xs text-slate-500 block">Client Name</span><span class="font-semibold text-slate-900">${escapeHtml(job.clientName)}</span></div>
+          <div><span class="text-xs text-slate-500 block">Phone / WhatsApp</span><span class="font-semibold text-slate-900">${escapeHtml(job.phone)}</span></div>
+          <div><span class="text-xs text-slate-500 block">Service Category</span><span class="font-medium text-slate-800">${escapeHtml(job.category)}</span></div>
+          <div><span class="text-xs text-slate-500 block">Specific Service</span><span class="font-medium text-slate-800">${escapeHtml(job.specificService)}</span></div>
+          <div><span class="text-xs text-slate-500 block">Tracking / Ref No.</span><span class="font-mono text-slate-800">${escapeHtml(job.trackingNo || '-')}</span></div>
+          <div><span class="text-xs text-slate-500 block">Job Status</span><span class="font-semibold text-slate-900">${escapeHtml(job.status)}</span></div>
+          <div><span class="text-xs text-slate-500 block">Assigned To</span><span class="text-slate-800">${escapeHtml(job.assignedTo || '-')}</span></div>
+          <div><span class="text-xs text-slate-500 block">Date Received</span><span class="text-slate-800">${escapeHtml(job.dateReceived || '-')}</span></div>
+          <div><span class="text-xs text-slate-500 block">Expected Completion</span><span class="text-slate-800">${escapeHtml(job.expectedCompletion || '-')}</span></div>
+          <div><span class="text-xs text-slate-500 block">Last Updated</span><span class="text-slate-800">${escapeHtml(job.lastUpdated || '-')}</span></div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-3 gap-2 text-center mt-2">
+          <div><span class="text-[11px] text-slate-500 block">Fee Charged</span><span class="font-bold text-slate-900">${formatNaira(job.feeCharged)}</span></div>
+          <div><span class="text-[11px] text-slate-500 block">Amount Paid</span><span class="font-bold text-emerald-700">${formatNaira(job.amountPaid)}</span></div>
+          <div><span class="text-[11px] text-slate-500 block">Balance Due</span><span class="font-bold ${payInfo.balance > 0 ? 'text-rose-600' : 'text-slate-500'}">${formatNaira(payInfo.balance)}</span></div>
+        </div>
+        <div class="pt-1"><span class="text-xs text-slate-500 block">Remarks / Blocker</span><p class="text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 mt-1">${escapeHtml(job.remarks || 'No remarks added.')}</p></div>
+      `;
+      document.getElementById('detailsModal').classList.remove('hidden');
+    }
+
+    function openTicketModal(id) {
+      const job = jobs.find(j => j.id === id);
+      if (!job) return;
+      const payInfo = getPaymentInfo(job.feeCharged, job.amountPaid);
+      document.getElementById('tJobId').textContent = job.id;
+      document.getElementById('ticketBodyContent').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-500">Client:</span><span class="font-bold text-right">${escapeHtml(job.clientName)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Phone:</span><span class="font-medium">${escapeHtml(job.phone)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Category:</span><span class="font-medium text-right">${escapeHtml(job.category)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Service:</span><span class="font-bold text-right">${escapeHtml(job.specificService)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Tracking No.:</span><span class="font-mono font-medium">${escapeHtml(job.trackingNo || 'N/A')}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Status:</span><span class="font-semibold">${escapeHtml(job.status)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Date Received:</span><span>${escapeHtml(job.dateReceived || '-')}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Expected Ready:</span><span>${escapeHtml(job.expectedCompletion || 'TBA')}</span></div>
+        <div class="border-t border-dashed border-slate-300 my-2 pt-2 space-y-1.5">
+          <div class="flex justify-between"><span class="text-slate-500">Fee Charged:</span><span class="font-semibold">${formatNaira(job.feeCharged)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Amount Paid:</span><span class="font-semibold">${formatNaira(job.amountPaid)}</span></div>
+          <div class="flex justify-between text-sm font-extrabold"><span>Balance Due:</span><span>${formatNaira(payInfo.balance)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Payment Status:</span><span class="font-bold uppercase">${escapeHtml(payInfo.label)}</span></div>
+        </div>
+      `;
+      document.getElementById('tPrintedAt').textContent = `Printed: ${new Date().toLocaleString()}`;
+      document.getElementById('ticketModal').classList.remove('hidden');
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      currentConfirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      currentConfirmCallback = null;
+    }
+
+    function exportToCsv() {
+      const headers = [
+        'Job ID', 'Date Received', 'Client Name', 'Phone / WhatsApp', 'Service Category',
+        'Specific Service', 'Tracking / Ref No.', 'Job Status', 'Assigned To',
+        'Fee Charged', 'Amount Paid', 'Balance Due', 'Payment Status',
+        'Expected Completion', 'Remarks / Blocker', 'Last Updated'
+      ];
+      const csvEscape = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const rows = jobs.map(j => {
+        const payInfo = getPaymentInfo(j.feeCharged, j.amountPaid);
+        return [
+          j.id, j.dateReceived, j.clientName, j.phone, j.category,
+          j.specificService, j.trackingNo, j.status, j.assignedTo,
+          j.feeCharged, j.amountPaid, payInfo.balance, payInfo.label,
+          j.expectedCompletion, j.remarks, j.lastUpdated
+        ].map(csvEscape).join(',');
+      });
+      const csvContent = [headers.map(csvEscape).join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Dimax_Jobs_${getTodayISO()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV exported successfully!');
+    }
+
+    function backupToJson() {
+      const payload = {
+        app: 'Dimax Digital Concept — Service & Job Tracking System',
+        exportedAt: new Date().toISOString(),
+        recordCount: jobs.length,
+        jobs
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Dimax_Backup_${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Backup saved (${jobs.length} jobs)!`);
+    }
+
+    function handleRestoreJsonFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          const restoredJobs = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.jobs) ? parsed.jobs : null);
+          if (!restoredJobs) {
+            showToast('Invalid backup file format.', 'error');
+            return;
+          }
+          openConfirmModal(
+            'Restore JSON Backup',
+            `This will replace your current ${jobs.length} record(s) with ${restoredJobs.length} record(s) from "${file.name}". Continue?`,
+            async () => {
+              await replaceAllJobsInCloud(restoredJobs);
+              if (!db || !currentUser) {
+                jobs = restoredJobs;
+                renderAll();
+              }
+              showToast(`Restored ${restoredJobs.length} job records!`);
+            }
+          );
+        } catch (err) {
+          console.error('JSON restore error:', err);
+          showToast('Could not read JSON file. Please check the file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initDropdowns();
+      renderAll();
+      initCloudSync();
+
+      // Login screen handlers
+      const loginScreen = document.getElementById('loginScreen');
+      const loginForm = document.getElementById('loginForm');
+      const loginError = document.getElementById('loginError');
+      const loginPassword = document.getElementById('loginPassword');
+
+      document.getElementById('btnTogglePassword').addEventListener('click', () => {
+        loginPassword.type = loginPassword.type === 'password' ? 'text' : 'password';
+      });
+
+      loginForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+        const password = loginPassword.value;
+        const match = STAFF_ACCOUNTS.find(
+          acc => acc.username.toLowerCase() === username && acc.password === password
+        );
+
+        if (!match) {
+          loginError.textContent = 'Invalid username or password. Please try again.';
+          loginError.classList.remove('hidden');
+          return;
+        }
+
+        activeStaff = match;
+        loginError.classList.add('hidden');
+        loginForm.reset();
+        loginScreen.classList.add('hidden');
+        showToast(`Welcome back, ${match.name}!`);
+      });
+
+      document.getElementById('btnSignOut').addEventListener('click', () => {
+        activeStaff = null;
+        loginScreen.classList.remove('hidden');
+        showToast('Signed out successfully.', 'info');
+      });
+
+      // Header buttons
+      document.getElementById('btnOpenNewJob').addEventListener('click', openNewJobModal);
+      document.getElementById('btnExportCsv').addEventListener('click', exportToCsv);
+      document.getElementById('btnBackupJson').addEventListener('click', backupToJson);
+      const inputRestore = document.getElementById('inputRestoreJson');
+      document.getElementById('btnRestoreJson').addEventListener('click', () => {
+        inputRestore.value = '';
+        inputRestore.click();
+      });
+      inputRestore.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleRestoreJsonFile(file);
+      });
+      document.getElementById('btnResetSample').addEventListener('click', () => {
+        openConfirmModal(
+          'Reset Sample Data',
+          'This will replace your current records with the default sample jobs for Dimax Digital Concept. Continue?',
+          async () => {
+            const sampleCopy = JSON.parse(JSON.stringify(SAMPLE_JOBS));
+            await replaceAllJobsInCloud(sampleCopy);
+            if (!db || !currentUser) {
+              jobs = sampleCopy;
+              renderAll();
+            }
+            showToast('Sample data restored.', 'info');
+          }
+        );
+      });
+
+      // Filters
+      ['searchInput', 'filterCategory', 'filterStatus', 'filterPayment'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener(id === 'searchInput' ? 'input' : 'change', renderAll);
+      });
+
+      document.getElementById('btnClearFilters').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('filterCategory').value = '';
+        document.getElementById('filterStatus').value = '';
+        document.getElementById('filterPayment').value = '';
+        renderAll();
+      });
+
+      // Dependent category dropdown & live billing preview in modal
+      document.getElementById('fCategory').addEventListener('change', e => {
+        populateSpecificServices(e.target.value);
+      });
+      document.getElementById('fFeeCharged').addEventListener('input', updateBillingPreview);
+      document.getElementById('fAmountPaid').addEventListener('input', updateBillingPreview);
+
+      // Modal close buttons
+      document.getElementById('btnCloseJobModal').addEventListener('click', closeJobModal);
+      document.getElementById('btnCancelJobModal').addEventListener('click', closeJobModal);
+      document.getElementById('jobModalBackdrop').addEventListener('click', closeJobModal);
+
+      // Save New / Edit Job
+      document.getElementById('jobForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const mode = document.getElementById('formMode').value;
+        const jobData = {
+          id: document.getElementById('fJobId').value.trim(),
+          dateReceived: document.getElementById('fDateReceived').value,
+          clientName: document.getElementById('fClientName').value.trim(),
+          phone: document.getElementById('fPhone').value.trim(),
+          category: document.getElementById('fCategory').value,
+          specificService: document.getElementById('fSpecificService').value,
+          trackingNo: document.getElementById('fTrackingNo').value.trim(),
+          status: document.getElementById('fStatus').value,
+          assignedTo: document.getElementById('fAssignedTo').value.trim(),
+          feeCharged: Number(document.getElementById('fFeeCharged').value) || 0,
+          amountPaid: Number(document.getElementById('fAmountPaid').value) || 0,
+          expectedCompletion: document.getElementById('fExpectedCompletion').value,
+          remarks: document.getElementById('fRemarks').value.trim(),
+          lastUpdated: getTodayISO()
+        };
+
+        if (db && currentUser) {
+          await saveJobToCloud(jobData);
+        } else {
+          if (mode === 'create') {
+            jobs.unshift(jobData);
+          } else {
+            const idx = jobs.findIndex(j => j.id === jobData.id);
+            if (idx !== -1) jobs[idx] = jobData;
+          }
+          renderAll();
+        }
+
+        showToast(mode === 'create' ? `Job ${jobData.id} logged successfully!` : `Job ${jobData.id} updated!`);
+        closeJobModal();
+      });
+
+      // Table delegated actions (inline status change, view, edit, delete)
+      const tbody = document.getElementById('jobsTableBody');
+      tbody.addEventListener('change', async e => {
+        const target = e.target;
+        if (target.dataset.action === 'inline-status') {
+          const id = target.dataset.id;
+          const job = jobs.find(j => j.id === id);
+          if (job) {
+            const updatedJob = { ...job, status: target.value, lastUpdated: getTodayISO() };
+            if (db && currentUser) {
+              await saveJobToCloud(updatedJob);
+            } else {
+              job.status = updatedJob.status;
+              job.lastUpdated = updatedJob.lastUpdated;
+              renderAll();
+            }
+            showToast(`${id} updated to "${updatedJob.status}"`);
+          }
+        }
+      });
+
+      tbody.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const { action, id } = btn.dataset;
+
+        if (action === 'print') {
+          openTicketModal(id);
+        } else if (action === 'view') {
+          openDetailsModal(id);
+        } else if (action === 'edit') {
+          openEditJobModal(id);
+        } else if (action === 'delete') {
+          openConfirmModal(
+            `Delete ${id}`,
+            `Are you sure you want to permanently delete job record ${id}? This action cannot be undone.`,
+            async () => {
+              if (db && currentUser) {
+                await deleteJobFromCloud(id);
+              } else {
+                jobs = jobs.filter(j => j.id !== id);
+                renderAll();
+              }
+              showToast(`Job ${id} deleted.`, 'info');
+            }
+          );
+        }
+      });
+
+      // Details modal controls
+      const closeDetails = () => document.getElementById('detailsModal').classList.add('hidden');
+      document.getElementById('btnCloseDetailsModal').addEventListener('click', closeDetails);
+      document.getElementById('btnDetailsClose').addEventListener('click', closeDetails);
+      document.getElementById('detailsModalBackdrop').addEventListener('click', closeDetails);
+      document.getElementById('btnDetailsPrint').addEventListener('click', () => {
+        closeDetails();
+        if (currentDetailsJobId) openTicketModal(currentDetailsJobId);
+      });
+      document.getElementById('btnDetailsEdit').addEventListener('click', () => {
+        closeDetails();
+        if (currentDetailsJobId) openEditJobModal(currentDetailsJobId);
+      });
+
+      // Ticket modal controls
+      const closeTicket = () => document.getElementById('ticketModal').classList.add('hidden');
+      document.getElementById('btnCloseTicketModal').addEventListener('click', closeTicket);
+      document.getElementById('btnTicketClose').addEventListener('click', closeTicket);
+      document.getElementById('ticketModalBackdrop').addEventListener('click', closeTicket);
+      document.getElementById('btnDoPrint').addEventListener('click', () => {
+        window.print();
+      });
+
+      // Confirm modal controls
+      document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        if (typeof currentConfirmCallback === 'function') currentConfirmCallback();
+        closeConfirmModal();
+      });
+    });
+  </script>
+</body>
+</html>
